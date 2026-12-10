@@ -1,8 +1,10 @@
 # Pet 🐾
 
-A GIF desktop pet that floats on your screen: a transparent, borderless window that always stays on top of other windows. It walks, falls, reacts when you poke it, and can remind you to take breaks. Use the bundled pet **Blob** or any GIF you like.
+A GIF desktop pet that floats on your screen: a transparent, borderless window that always stays on top of other windows. It walks, falls, reacts when you poke it, and can remind you to take breaks. Use one of the bundled pets, **Blob** or **Pepe**, or any GIF you like.
 
 ![Blob falling, walking, being clicked and dragged](docs/demo.gif)
+
+![Pepe falling, typing, running, swinging an axe when poked, and being dragged](docs/demo-pepe.gif)
 
 Runs on **Linux, Windows and macOS** (built with Python + PyQt6).
 
@@ -23,7 +25,7 @@ The apps are not code-signed, which is why Windows and macOS ask for confirmatio
 | Action | Result |
 |---|---|
 | Hold left mouse button and drag | Move the pet |
-| Left click | Poke the pet: it reacts and says something |
+| Left click | Poke the pet: it reacts and says something, and keeps walking if it was walking |
 | Scroll wheel | Make the pet bigger / smaller |
 | Right click | Menu (see below) |
 | Middle click | Switch to another GIF (shortcut) |
@@ -66,7 +68,20 @@ A single GIF is used for everything. For a livelier pet, put several GIFs in one
 
 Every file except `idle.gif` is optional; missing ones fall back to `idle.gif`. GIFs should **face right**: the pet is mirrored automatically when it moves left.
 
-The bundled pet [Blob](src/desktop_pet/pets/blob) is a full pet pack you can use as an example. It was drawn for this project, so you're free to reuse it.
+Bundled pet packs (examples you can copy):
+
+| Pet | Idle | Walk | Click | Fall | Drag |
+|---|---|---|---|---|---|
+| [Blob](src/desktop_pet/pets/blob) | Breathing, blinking | Hopping | Happy, with a heart | Arms up, surprised | Wobbling, worried |
+| [Pepe](src/desktop_pet/pets/pepe) | Typing at a keyboard | Running | Swinging an axe | Tumbling | (uses idle) |
+
+Blob opens by default. To open Pepe from a source checkout:
+
+```bash
+python3 pet.py src/desktop_pet/pets/pepe
+```
+
+Blob was drawn for this project, so you're free to reuse it. Pepe the Frog is a character created by Matt Furie; the Pepe GIFs are fan-made emotes and are **not** covered by that permission.
 
 ---
 
@@ -157,7 +172,8 @@ src/desktop_pet/
   bubble.py             # speech bubble
   assets.py             # loading GIFs / pet packs, file pickers
   config.py             # tunable constants (speeds, timers, messages)
-  pets/blob/            # bundled sample pet
+  pets/blob/            # bundled sample pets
+  pets/pepe/
 tests/                  # unit tests (no display needed)
 .github/workflows/      # CI tests and release builds
 ```
