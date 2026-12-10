@@ -1,0 +1,56 @@
+name: Release
+
+# Push a version tag (e.g. `git tag v0.1.0 && git push origin v0.1.0`) to build
+# Windows / macOS / Linux apps and attach them to a GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install . pyinstaller
+      # macOS gets a .app bundle (one-dir); Windows and Linux get a single file
+      - name: Build
+        run: >
+          pyinstaller --noconfirm --windowed --name desktop-pet --collect-data desktop_pet
+          ${{ runner.os != 'macOS' && '--onefile' || '' }} pet.py
+      - name: Package
+        run: |
+          mkdir out
+          case "${{ runner.os }}" in
+            Windows) cp dist/desktop-pet.exe out/desktop-pet-windows.exe ;;
+            macOS)   ditto -c -k --keepParent dist/desktop-pet.app out/desktop-pet-macos.zip ;;
+            Linux)   tar -czf out/desktop-pet-linux.tar.gz -C dist desktop-pet ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-pet-${{ runner.os }}
+          path: out/*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          generate_release_notes: true

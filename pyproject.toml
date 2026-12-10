@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "desktop-pet"
+dynamic = ["version"]
+description = "A GIF desktop pet that walks, falls and talks on your screen"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["PyQt6>=6.4"]
+
+[project.gui-scripts]
+desktop-pet = "desktop_pet.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "desktop_pet.__version__" }
+
+[tool.setuptools.package-data]
+desktop_pet = ["pets/*/*.gif"]
