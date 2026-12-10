@@ -3,7 +3,7 @@ import os
 from PyQt6.QtCore import Qt
 
 STATES = ("idle", "walk", "drag", "fall", "click")
-SAMPLE_PET = os.path.join(os.path.dirname(__file__), "pets", "blob")
+SAMPLE_PET = os.path.join(os.path.dirname(__file__), "pets", "pepe")
 
 TICK_MS = 30           # ~33 fps when standing or walking
 FALL_TICK_MS = 16      # ~60 fps while falling so the drop looks smooth

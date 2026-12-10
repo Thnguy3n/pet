@@ -66,9 +66,9 @@ class PetTest(unittest.TestCase):
             self.assertFalse(self.pet.load(empty))
         self.assertEqual(set(self.pet.movies), {"idle", "walk"})
 
-    def test_bundled_sample_pet_has_every_state(self):
+    def test_bundled_sample_pet_loads(self):
         self.assertTrue(self.pet.load(config.SAMPLE_PET))
-        self.assertEqual(set(self.pet.movies), set(config.STATES))
+        self.assertEqual(set(self.pet.movies), {"idle", "walk", "fall", "click"})  # drag falls back to idle
 
     def test_last_pet_is_remembered(self):
         self.pet.load(IDLE)
