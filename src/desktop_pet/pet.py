@@ -1,3 +1,4 @@
+import os
 import random
 
 from PyQt6.QtCore import Qt, QTimer
@@ -49,7 +50,7 @@ class Pet(QLabel):
         self.movies, self.movie = movies, None
         self.set_state("idle")
         self.rescale()
-        self.settings.setValue("gif", path)
+        self.settings.setValue("gif", os.path.abspath(path))  # relative paths break from another folder
         return True
 
     def show_frame(self):
@@ -132,8 +133,8 @@ class Pet(QLabel):
 
     def change_gif(self):
         path = pick_gif()
-        if path:
-            self.load(path)
+        if path and not self.load(path):
+            self.say("Can't read that GIF.")
 
     def open_pack(self):
         path = pick_pack()
@@ -162,7 +163,7 @@ class Pet(QLabel):
         m.addAction("Change GIF…", self.change_gif)
         m.addAction("Open pet pack…", self.open_pack)
         size = m.addMenu("Size")
-        for pct in (50, 75, 100, 150, 200):
+        for pct in (25, 50, 75, 100, 150, 200):
             size.addAction(f"{pct}%", lambda *_, v=pct / 100: self.set_scale(v))
         opacity = m.addMenu("Opacity")
         for pct in (100, 75, 50, 25):
@@ -220,4 +221,5 @@ class Pet(QLabel):
     def wheelEvent(self, e):
         dy = e.angleDelta().y()
         if dy:
-            self.set_scale(self.scale * (SCALE_STEP if dy > 0 else 1 / SCALE_STEP))
+            # 120 = one mouse wheel notch; touchpads send many smaller steps per swipe
+            self.set_scale(self.scale * SCALE_STEP ** (dy / 120))

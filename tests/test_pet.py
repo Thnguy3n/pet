@@ -7,11 +7,12 @@ import unittest
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")  # no display needed
 
 from PyQt6.QtCore import QEvent, QPoint, QPointF, QSettings, Qt  # noqa: E402
-from PyQt6.QtGui import QMouseEvent  # noqa: E402
+from PyQt6.QtGui import QMouseEvent, QWheelEvent  # noqa: E402
 from PyQt6.QtWidgets import QApplication  # noqa: E402
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from desktop_pet import config  # noqa: E402
+from desktop_pet.__main__ import load_start_pet  # noqa: E402
 from desktop_pet.pet import Pet  # noqa: E402
 
 FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures")
@@ -72,9 +73,36 @@ class PetTest(unittest.TestCase):
 
     def test_last_pet_is_remembered(self):
         self.pet.load(IDLE)
-        self.assertEqual(self.settings.value("gif"), IDLE)
+        self.assertEqual(self.settings.value("gif"), os.path.abspath(IDLE))
+
+    def test_relative_path_is_remembered_as_absolute(self):
+        cwd = os.getcwd()
+        try:
+            os.chdir(PACK)
+            self.pet.load("idle.gif")
+        finally:
+            os.chdir(cwd)
+        self.assertEqual(self.settings.value("gif"), os.path.abspath(IDLE))
+
+    def test_start_pet_choice(self):
+        self.assertTrue(load_start_pet(self.pet, WALK))  # a given path wins
+        self.assertEqual(self.settings.value("gif"), os.path.abspath(WALK))  # Qt paths use / on Windows
+        self.assertTrue(load_start_pet(self.pet))  # no path: the last pet
+        self.assertEqual(self.settings.value("gif"), os.path.abspath(WALK))
+        with tempfile.TemporaryDirectory() as broken:  # last pet exists but has no idle.gif: the sample
+            self.settings.setValue("gif", broken)
+            self.assertTrue(load_start_pet(self.pet))
+        self.assertEqual(self.settings.value("gif"), os.path.abspath(config.SAMPLE_PET))
+        self.assertFalse(load_start_pet(self.pet, "missing.gif"))  # a bad given path is an error
 
     # --- size -------------------------------------------------------------
+
+    def test_touchpad_scroll_scales_like_one_wheel_notch(self):
+        pos = QPointF(10, 10)
+        for _ in range(10):  # a touchpad swipe: many small steps adding up to one notch (120)
+            self.pet.wheelEvent(QWheelEvent(pos, pos, QPoint(), QPoint(0, 12), Qt.MouseButton.NoButton,
+                                            Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False))
+        self.assertAlmostEqual(self.pet.scale, config.SCALE_STEP)
 
     def test_scale_is_clamped(self):
         self.pet.set_scale(100)

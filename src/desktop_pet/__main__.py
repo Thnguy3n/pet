@@ -8,6 +8,13 @@ from .config import SAMPLE_PET
 from .pet import Pet
 
 
+def load_start_pet(pet, path=None):
+    """Open the given path; without one, the last pet, or the bundled sample if that is gone or broken."""
+    if path:
+        return pet.load(path)
+    return pet.load(pet.settings.value("gif", "")) or pet.load(SAMPLE_PET)
+
+
 def main():
     """Usage: desktop-pet [GIF or pet pack folder]. Without a path: the last pet, else the bundled sample."""
     if sys.platform.startswith("linux"):
@@ -16,17 +23,10 @@ def main():
     app = QApplication(sys.argv)
     # Tool windows don't count as open, so closing a file dialog would otherwise quit the app
     app.setQuitOnLastWindowClosed(False)
-    settings = QSettings("pet", "pet")
-    saved = settings.value("gif", "")
-    if len(sys.argv) > 1:
-        path = sys.argv[1]
-    elif saved and os.path.exists(saved):
-        path = saved
-    else:
-        path = SAMPLE_PET
-    pet = Pet(settings)
-    if not pet.load(path):
-        sys.exit(f"Cannot load pet: {path} (need a GIF, or a folder with idle.gif)")
+    path = sys.argv[1] if len(sys.argv) > 1 else None
+    pet = Pet(QSettings("pet", "pet"))
+    if not load_start_pet(pet, path):
+        sys.exit(f"Cannot load pet: {path or SAMPLE_PET} (need a GIF, or a folder with idle.gif)")
     pet.show()
     pet.ticker.start()
     return app.exec()

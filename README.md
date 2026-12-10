@@ -34,7 +34,7 @@ The apps are not code-signed, which is why Windows and macOS ask for confirmatio
 |---|---|
 | Change GIF… | Pick another GIF |
 | Open pet pack… | Pick a pet pack folder (see below) |
-| Size / Opacity | Preset sizes (50–200%) and transparency |
+| Size / Opacity | Preset sizes (25–200%) and transparency |
 | Behavior → Stay | The pet stays where you put it |
 | Behavior → Walk around | The pet walks left and right, turning around at the screen edges |
 | Gravity | The pet falls down and walks on the bottom of the screen |
